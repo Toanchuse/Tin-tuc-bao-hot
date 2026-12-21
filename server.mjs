@@ -26,7 +26,7 @@ const FEEDS = [
     id: 'gnews-tips',
     name: 'Google News • Mẹo Tech',
     category: 'Mẹo Máy tính & ĐT',
-    url: 'https://news.google.com/rss/search?q=%22m%E1%BA%B9o+v%E1%BA%B7t%22+OR+%22th%E1%BB%A7+thu%E1%BA%ADt%22+m%C3%A1y+t%C3%ADnh+OR+%C4%91i%E1%BB%87n+tho%E1%BA%A1i+OR+Windows+OR+iPhone+OR+Android&hl=vi&gl=VN&ceid=VN:vi',
+    url: 'https://news.google.com/rss/search?q=th%E1%BB%A7+thu%E1%BA%ADt+OR+%22m%E1%BA%B9o+hay%22+OR+%22m%E1%BA%B9o+v%E1%BA%B7t%22+OR+%22c%C3%A1ch+b%E1%BA%ADt%22+OR+%22c%C3%A1ch+d%C3%B9ng%22+iPhone+OR+Android+OR+Windows+OR+%C4%91i%E1%BB%87n+tho%E1%BA%A1i+OR+m%C3%A1y+t%C3%ADnh&hl=vi&gl=VN&ceid=VN:vi',
     weight: 36,
     isHotSource: true
   },
@@ -60,7 +60,7 @@ const FEEDS = [
 ];
 
 const GOOGLE_TRENDS_URL = 'https://trends.google.com/trending/rss?geo=VN';
-const VI_DIACRITICS_RE = /[àáạảãâầấậẩẫăằắặẳẵèéẹẻẽêềếệểễìíịỉĩòóọỏõôồốộổỗơờớợởỡùúụủũưừứựửữỳýỵỷỹđ]/i;
+const VI_DIACRITICS_RE = /[ăâđêôơưàảãạầấẩẫậằắẳẵặèẻẽẹềếểễệìỉĩịòỏõọồốổỗộờớởỡợùủũụừứửữựỳỷỹỵ]/i;
 
 function isVietnameseText(text = '') {
   return VI_DIACRITICS_RE.test(text);
