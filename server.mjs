@@ -13,19 +13,50 @@ const PORT = Number(process.env.PORT) || 3080;
 const REFRESH_INTERVAL_MS = 5 * 60 * 1000; // 5 minutes
 
 const FEEDS = [
-  { id: 'vnexpress-hot', name: 'VnExpress Xem Nhiều', category: 'Nóng nhất', url: 'https://vnexpress.net/rss/tin-xem-nhieu.rss', weight: 35, isHotSource: true },
-  { id: 'vnexpress-new', name: 'VnExpress', category: 'Thời sự', url: 'https://vnexpress.net/rss/tin-moi-nhat.rss', weight: 20 },
-  { id: 'vnexpress-world', name: 'VnExpress Thế giới', category: 'Thế giới', url: 'https://vnexpress.net/rss/the-gioi.rss', weight: 16 },
-  { id: 'vnexpress-ent', name: 'VnExpress Giải trí', category: 'Giải trí', url: 'https://vnexpress.net/rss/giai-tri.rss', weight: 16 },
-  { id: 'vnexpress-biz', name: 'VnExpress Kinh doanh', category: 'Kinh doanh', url: 'https://vnexpress.net/rss/kinh-doanh.rss', weight: 15 },
-  { id: 'vnexpress-tech', name: 'VnExpress Số hóa', category: 'Công nghệ', url: 'https://vnexpress.net/rss/so-hoa.rss', weight: 15 },
-  { id: 'vnexpress-sport', name: 'VnExpress Thể thao', category: 'Thể thao', url: 'https://vnexpress.net/rss/the-thao.rss', weight: 15 },
-  { id: 'tuoitre', name: 'Tuổi Trẻ', category: 'Thời sự', url: 'https://tuoitre.vn/rss/tin-moi-nhat.rss', weight: 20 },
-  { id: 'thanhnien', name: 'Thanh Niên', category: 'Thời sự', url: 'https://thanhnien.vn/rss/home.rss', weight: 18 },
-  { id: 'dantri', name: 'Dân Trí', category: 'Thời sự', url: 'https://dantri.com.vn/rss/home.rss', weight: 18 },
-  { id: 'kenh14', name: 'Kenh14', category: 'Nóng trên mạng', url: 'https://kenh14.vn/rss/home.rss', weight: 26, isHotSource: true },
-  { id: 'genk', name: 'GenK', category: 'Công nghệ', url: 'https://genk.vn/rss/home.rss', weight: 18 },
-  { id: 'googlenews-vn', name: 'Google News VN', category: 'Nóng nhất', url: 'https://news.google.com/rss?hl=vi&gl=VN&ceid=VN:vi', weight: 28, isHotSource: true }
+  // Ưu tiên cao: AI, Công nghệ, Mẹo vặt & Hot Mạng xã hội (FB, Threads, X, Telegram)
+  {
+    id: 'gnews-ai',
+    name: 'Google News • AI',
+    category: 'AI & Công nghệ',
+    url: 'https://news.google.com/rss/search?q=AI+OR+%22tr%C3%AD+tu%E1%BB%87+nh%C3%A2n+t%E1%BA%A1o%22+OR+ChatGPT+OR+Gemini+OR+OpenAI&hl=vi&gl=VN&ceid=VN:vi',
+    weight: 38,
+    isHotSource: true
+  },
+  {
+    id: 'gnews-tips',
+    name: 'Google News • Mẹo Tech',
+    category: 'Mẹo Máy tính & ĐT',
+    url: 'https://news.google.com/rss/search?q=%22m%E1%BA%B9o+v%E1%BA%B7t%22+OR+%22th%E1%BB%A7+thu%E1%BA%ADt%22+m%C3%A1y+t%C3%ADnh+OR+%C4%91i%E1%BB%87n+tho%E1%BA%A1i+OR+Windows+OR+iPhone+OR+Android&hl=vi&gl=VN&ceid=VN:vi',
+    weight: 36,
+    isHotSource: true
+  },
+  {
+    id: 'gnews-social',
+    name: 'Hot MXH • FB/Threads/X/Tele',
+    category: 'Hot MXH',
+    url: 'https://news.google.com/rss/search?q=Facebook+OR+Threads+OR+Telegram+OR+%22X.com%22+OR+%22m%E1%BA%A1ng+x%C3%A3+h%E1%BB%99i%22+OR+x%C3%B4n+xao+OR+viral&hl=vi&gl=VN&ceid=VN:vi',
+    weight: 36,
+    isHotSource: true
+  },
+  { id: 'tinhte', name: 'Tinh tế', category: 'Công nghệ', url: 'https://tinhte.vn/rss', weight: 32, isHotSource: true },
+  { id: 'genk', name: 'GenK', category: 'Công nghệ', url: 'https://genk.vn/rss/home.rss', weight: 30, isHotSource: true },
+  { id: 'genk-ict', name: 'GenK ICT', category: 'AI & Công nghệ', url: 'https://genk.vn/rss/tin-ict.rss', weight: 28, isHotSource: true },
+  { id: 'vnexpress-tech', name: 'VnExpress Số hóa', category: 'Công nghệ', url: 'https://vnexpress.net/rss/so-hoa.rss', weight: 28, isHotSource: true },
+  { id: 'vietnamnet-tech', name: 'VietNamNet Công nghệ', category: 'Công nghệ', url: 'https://vietnamnet.vn/rss/cong-nghe.rss', weight: 26 },
+  { id: 'tuoitre-tech', name: 'Tuổi Trẻ Nhịp sống số', category: 'Công nghệ', url: 'https://tuoitre.vn/rss/nhip-song-so.rss', weight: 26 },
+  { id: 'kenh14', name: 'Kenh14', category: 'Hot MXH', url: 'https://kenh14.vn/rss/home.rss', weight: 26, isHotSource: true },
+
+  // Tin tổng hợp & thời sự trong ngày
+  { id: 'vnexpress-hot', name: 'VnExpress Xem Nhiều', category: 'Nóng nhất', url: 'https://vnexpress.net/rss/tin-xem-nhieu.rss', weight: 30, isHotSource: true },
+  { id: 'googlenews-vn', name: 'Google News VN', category: 'Nóng nhất', url: 'https://news.google.com/rss?hl=vi&gl=VN&ceid=VN:vi', weight: 24, isHotSource: true },
+  { id: 'vnexpress-new', name: 'VnExpress', category: 'Thời sự', url: 'https://vnexpress.net/rss/tin-moi-nhat.rss', weight: 16 },
+  { id: 'tuoitre', name: 'Tuổi Trẻ', category: 'Thời sự', url: 'https://tuoitre.vn/rss/tin-moi-nhat.rss', weight: 16 },
+  { id: 'thanhnien', name: 'Thanh Niên', category: 'Thời sự', url: 'https://thanhnien.vn/rss/home.rss', weight: 15 },
+  { id: 'dantri', name: 'Dân Trí', category: 'Thời sự', url: 'https://dantri.com.vn/rss/home.rss', weight: 15 },
+  { id: 'vnexpress-world', name: 'VnExpress Thế giới', category: 'Thế giới', url: 'https://vnexpress.net/rss/the-gioi.rss', weight: 14 },
+  { id: 'vnexpress-ent', name: 'VnExpress Giải trí', category: 'Giải trí', url: 'https://vnexpress.net/rss/giai-tri.rss', weight: 14 },
+  { id: 'vnexpress-biz', name: 'VnExpress Kinh doanh', category: 'Kinh doanh', url: 'https://vnexpress.net/rss/kinh-doanh.rss', weight: 14 },
+  { id: 'vnexpress-sport', name: 'VnExpress Thể thao', category: 'Thể thao', url: 'https://vnexpress.net/rss/the-thao.rss', weight: 14 }
 ];
 
 const GOOGLE_TRENDS_URL = 'https://trends.google.com/trending/rss?geo=VN';
@@ -33,6 +64,20 @@ const VI_DIACRITICS_RE = /[àáạảãâầấậẩẫăằắặẳẵèéẹ
 
 function isVietnameseText(text = '') {
   return VI_DIACRITICS_RE.test(text);
+}
+
+function classifyArticle(title = '', summary = '', fallbackCategory = 'Thời sự') {
+  const hay = `${title} ${summary}`.toLowerCase();
+  if (/\b(ai|chatgpt|gemini|openai|claude|copilot|deepseek|llm|midjourney|sora|deepfake)\b|trí tuệ nhân tạo/.test(hay)) {
+    return 'AI & Công nghệ';
+  }
+  if (/mẹo|thủ thuật|hướng dẫn|khắc phục|tăng tốc|tiết kiệm pin|cách bật|cách tắt|cách dùng|cách sửa/.test(hay)) {
+    return 'Mẹo Máy tính & ĐT';
+  }
+  if (/\b(facebook|threads|telegram|tiktok|twitter|x\.com|zalo)\b|mạng xã hội|cộng đồng mạng|xôn xao|viral/.test(hay)) {
+    return 'Hot MXH';
+  }
+  return fallbackCategory;
 }
 
 let cache = {
@@ -130,7 +175,7 @@ function parseRssItems(xml, feed) {
       image,
       source: feed.name,
       sourceId: feed.id,
-      category: feed.category,
+      category: classifyArticle(title, summary, feed.category),
       publishedAt: publishedAt.toISOString(),
       timestamp: publishedAt.getTime(),
       weight: feed.weight,
@@ -184,7 +229,7 @@ async function fetchGoogleTrends() {
             image: newsPic && newsPic.startsWith('http') ? newsPic : null,
             source: `${newsSource} • Trend`,
             sourceId: 'google-trends',
-            category: 'Nóng trên mạng',
+            category: classifyArticle(newsTitle, keyword, 'Hot MXH'),
             publishedAt: (Number.isNaN(pubDate.getTime()) ? new Date() : pubDate).toISOString(),
             timestamp: (Number.isNaN(pubDate.getTime()) ? new Date() : pubDate).getTime(),
             weight: 42,
@@ -261,7 +306,7 @@ function scoreAndDeduplicate(rawArticles) {
   }
 
   result.sort((a, b) => b.hotScore - a.hotScore || b.timestamp - a.timestamp);
-  return result.slice(0, 140);
+  return result.slice(0, 180);
 }
 
 function broadcastUpdate() {
