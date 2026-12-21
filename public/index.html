@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="vi" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#dc2626" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="TIN NÓNG 24H" />
+  <link rel="manifest" href="/manifest.json" />
+  <link rel="icon" type="image/svg+xml" href="/icon.svg" />
+  <link rel="apple-touch-icon" href="/icon.svg" />
+  <title>TIN NÓNG 24H — Tổng hợp tin tức & xu hướng mạng cập nhật mỗi 5 phút</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <!-- Breaking News Ticker -->
+  <div class="ticker-bar">
+    <div class="ticker-label">
+      <span class="pulse-dot"></span>
+      <span>TIN NÓNG</span>
+    </div>
+    <div class="ticker-viewport">
+      <div class="ticker-track" id="tickerTrack">
+        <span>Đang tải những tin tức nóng nhất trong ngày...</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Main Header -->
+  <header class="site-header">
+    <div class="container header-inner">
+      <div class="brand">
+        <div class="brand-badge">24H</div>
+        <div>
+          <h1>TIN NÓNG 24H</h1>
+          <p class="brand-sub">Tổng hợp báo chí &amp; xu hướng mạng • Tự động cập nhật mỗi 5 phút</p>
+        </div>
+      </div>
+
+      <div class="header-controls">
+        <div class="search-box">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <circle cx="11" cy="11" r="8"></circle>
+            <path d="m21 21-4.3-4.3"></path>
+          </svg>
+          <input type="search" id="searchInput" placeholder="Tìm tin nóng, từ khóa, nguồn báo..." />
+        </div>
+
+        <div class="sync-pill" title="Tự động cập nhật mỗi 5 phút">
+          <span class="live-indicator" id="liveIndicator"></span>
+          <span id="countdownText">Cập nhật sau 05:00</span>
+        </div>
+
+        <button class="btn-primary" id="refreshBtn" title="Làm mới ngay">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+            <path d="M21 12a9 9 0 1 1-9-9c2.52 0 4.93 1 6.74 2.74L21 8"></path>
+            <path d="M21 3v5h-5"></path>
+          </svg>
+          <span>Làm mới</span>
+        </button>
+
+        <button class="btn-icon" id="mobileShareBtn" title="Mở trên điện thoại / máy khác" aria-label="Mở trên điện thoại">
+          <span>📱</span>
+        </button>
+
+        <button class="btn-icon" id="themeToggle" title="Đổi giao diện Sáng / Tối" aria-label="Đổi giao diện">
+          <span id="themeIcon">☀️</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Stats & Last Updated Strip -->
+    <div class="container meta-strip">
+      <div class="meta-stats" id="metaStats">
+        <span>Đang kết nối nguồn tin...</span>
+      </div>
+      <div class="meta-updated" id="lastUpdatedText">Cập nhật lần cuối: --:--:--</div>
+    </div>
+  </header>
+
+  <main class="container main-content">
+    <!-- Google Trends / Hot on Internet Strip -->
+    <section class="trends-section" id="trendsSection">
+      <div class="section-head">
+        <h2>🔥 Đang nóng bỏng trên mạng (Google Trends VN)</h2>
+        <span class="section-note">Bấm từ khóa để lọc tin liên quan</span>
+      </div>
+      <div class="trends-list" id="trendsList"></div>
+    </section>
+
+    <!-- Category Navigation -->
+    <nav class="category-nav" id="categoryNav" aria-label="Danh mục tin tức">
+      <button class="cat-btn active" data-category="all">Tất cả</button>
+      <button class="cat-btn" data-category="Nóng trên mạng">🔥 Nóng trên mạng</button>
+      <button class="cat-btn" data-category="Nóng nhất">⚡ Nóng nhất</button>
+      <button class="cat-btn" data-category="Thời sự">📰 Thời sự</button>
+      <button class="cat-btn" data-category="Kinh doanh">💼 Kinh doanh</button>
+      <button class="cat-btn" data-category="Công nghệ">💻 Công nghệ</button>
+      <button class="cat-btn" data-category="Thể thao">⚽ Thể thao</button>
+      <button class="cat-btn" data-category="Quốc tế & Tech">🌐 Quốc tế &amp; Tech</button>
+      <button class="cat-btn" data-category="saved">🔖 Đã lưu (<span id="savedCount">0</span>)</button>
+    </nav>
+
+    <!-- Hero Featured Grid -->
+    <section class="hero-section" id="heroSection"></section>
+
+    <!-- Main News Grid -->
+    <section class="feed-section">
+      <div class="section-head">
+        <h2 id="feedTitle">Bảng tin tổng hợp</h2>
+        <span class="section-note" id="feedCount"></span>
+      </div>
+      <div class="news-grid" id="newsGrid"></div>
+      <div class="empty-state hidden" id="emptyState">
+        <p>Không tìm thấy bài viết nào phù hợp với bộ lọc hiện tại.</p>
+        <button class="btn-primary" id="resetFilterBtn">Xem tất cả tin</button>
+      </div>
+    </section>
+  </main>
+
+  <div class="toast hidden" id="toast"></div>
+
+  <!-- Mobile / Multi-device Access Modal -->
+  <div class="modal-backdrop hidden" id="mobileModal" role="dialog" aria-modal="true" aria-labelledby="mobileModalTitle">
+    <div class="modal-card">
+      <div class="modal-head">
+        <h3 id="mobileModalTitle">📱 Đọc trên điện thoại &amp; máy tính khác</h3>
+        <button class="btn-icon" id="closeMobileModal" aria-label="Đóng">✕</button>
+      </div>
+      <div class="modal-body">
+        <p class="modal-desc">1. <strong>Cùng mạng Wi-Fi / LAN:</strong> Mở trình duyệt trên điện thoại (Safari / Chrome) và truy cập địa chỉ sau:</p>
+        <div class="lan-url-list" id="lanUrlList">
+          <span class="time-text">Đang lấy địa chỉ mạng...</span>
+        </div>
+        <p class="modal-desc">2. <strong>Cài thành App trên điện thoại:</strong> Bấm nút <em>Chia sẻ → Thêm vào màn hình chính</em> (iPhone) hoặc <em>Menu ⋮ → Cài đặt ứng dụng</em> (Android).</p>
+        <p class="modal-desc">3. <strong>Đọc từ mọi nơi (4G/5G bất kỳ đâu):</strong> Đưa thư mục dự án lên dịch vụ cloud miễn phí (Render / Railway / Koyeb) bằng file <code>render.yaml</code> hoặc <code>Dockerfile</code> có sẵn để có link HTTPS chạy 24/7.</p>
+      </div>
+    </div>
+  </div>
+
+  <footer class="site-footer">
+    <div class="container">
+      <p>TIN NÓNG 24H — Trang tin cá nhân tổng hợp từ VnExpress, Tuổi Trẻ, Thanh Niên, Dân Trí, Kenh14, GenK, Google Trends VN, Google News &amp; Hacker News.</p>
+    </div>
+  </footer>
+
+  <script src="/app.js"></script>
+</body>
+</html>

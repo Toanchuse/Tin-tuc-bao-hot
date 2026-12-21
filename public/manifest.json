@@ -1,0 +1,18 @@
+{
+  "name": "TIN NÓNG 24H — Tin tức & Xu hướng",
+  "short_name": "TIN NÓNG 24H",
+  "description": "Trang tin tức tổng hợp tin nóng trong ngày và xu hướng mạng, tự động cập nhật mỗi 5 phút.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#0b0e14",
+  "theme_color": "#dc2626",
+  "orientation": "portrait-primary",
+  "icons": [
+    {
+      "src": "/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

@@ -1,0 +1,10 @@
+{
+  "name": "hot-news-hub",
+  "version": "1.0.0",
+  "description": "Personal real-time Vietnamese & global hot news aggregator with 5-minute auto-updates",
+  "type": "module",
+  "main": "server.mjs",
+  "scripts": {
+    "start": "node server.mjs"
+  }
+}
