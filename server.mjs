@@ -15,6 +15,8 @@ const REFRESH_INTERVAL_MS = 5 * 60 * 1000; // 5 minutes
 const FEEDS = [
   { id: 'vnexpress-hot', name: 'VnExpress Xem Nhiều', category: 'Nóng nhất', url: 'https://vnexpress.net/rss/tin-xem-nhieu.rss', weight: 35, isHotSource: true },
   { id: 'vnexpress-new', name: 'VnExpress', category: 'Thời sự', url: 'https://vnexpress.net/rss/tin-moi-nhat.rss', weight: 20 },
+  { id: 'vnexpress-world', name: 'VnExpress Thế giới', category: 'Thế giới', url: 'https://vnexpress.net/rss/the-gioi.rss', weight: 16 },
+  { id: 'vnexpress-ent', name: 'VnExpress Giải trí', category: 'Giải trí', url: 'https://vnexpress.net/rss/giai-tri.rss', weight: 16 },
   { id: 'vnexpress-biz', name: 'VnExpress Kinh doanh', category: 'Kinh doanh', url: 'https://vnexpress.net/rss/kinh-doanh.rss', weight: 15 },
   { id: 'vnexpress-tech', name: 'VnExpress Số hóa', category: 'Công nghệ', url: 'https://vnexpress.net/rss/so-hoa.rss', weight: 15 },
   { id: 'vnexpress-sport', name: 'VnExpress Thể thao', category: 'Thể thao', url: 'https://vnexpress.net/rss/the-thao.rss', weight: 15 },
@@ -27,7 +29,11 @@ const FEEDS = [
 ];
 
 const GOOGLE_TRENDS_URL = 'https://trends.google.com/trending/rss?geo=VN';
-const HN_TOP_URL = 'https://hacker-news.firebaseio.com/v0/topstories.json';
+const VI_DIACRITICS_RE = /[àáạảãâầấậẩẫăằắặẳẵèéẹẻẽêềếệểễìíịỉĩòóọỏõôồốộổỗơờớợởỡùúụủũưừứựửữỳýỵỷỹđ]/i;
+
+function isVietnameseText(text = '') {
+  return VI_DIACRITICS_RE.test(text);
+}
 
 let cache = {
   updatedAt: null,
@@ -169,7 +175,7 @@ async function fetchGoogleTrends() {
         const newsSource = stripHtml(extractTag(nb, 'ht:news_item_source')) || 'Google Trends';
         const newsPic = stripHtml(extractTag(nb, 'ht:news_item_picture')) || picture;
 
-        if (newsTitle && newsUrl.startsWith('http')) {
+        if (newsTitle && newsUrl.startsWith('http') && isVietnameseText(newsTitle)) {
           trendArticles.push({
             id: crypto.createHash('md5').update(newsUrl).digest('hex').slice(0, 12),
             title: newsTitle,
@@ -196,45 +202,6 @@ async function fetchGoogleTrends() {
   }
 }
 
-async function fetchHackerNewsTop() {
-  try {
-    const res = await fetch(HN_TOP_URL, { signal: AbortSignal.timeout(6000) });
-    if (!res.ok) return [];
-    const ids = (await res.json()).slice(0, 8);
-    const stories = await Promise.all(
-      ids.map(async (id) => {
-        try {
-          const r = await fetch(`https://hacker-news.firebaseio.com/v0/item/${id}.json`, {
-            signal: AbortSignal.timeout(5000)
-          });
-          return r.ok ? r.json() : null;
-        } catch {
-          return null;
-        }
-      })
-    );
-
-    return stories
-      .filter((s) => s && s.title && (s.url || s.id))
-      .map((s) => ({
-        id: `hn-${s.id}`,
-        title: s.title,
-        summary: `${s.score || 0} điểm • ${s.descendants || 0} bình luận trên Hacker News`,
-        link: s.url || `https://news.ycombinator.com/item?id=${s.id}`,
-        image: null,
-        source: 'Hacker News',
-        sourceId: 'hacker-news',
-        category: 'Quốc tế & Tech',
-        publishedAt: new Date((s.time || Math.floor(Date.now() / 1000)) * 1000).toISOString(),
-        timestamp: (s.time || Math.floor(Date.now() / 1000)) * 1000,
-        weight: 22 + Math.min(18, Math.floor((s.score || 0) / 50)),
-        isHotSource: (s.score || 0) >= 150
-      }));
-  } catch {
-    return [];
-  }
-}
-
 async function fetchFeed(feed) {
   try {
     const res = await fetch(feed.url, {
@@ -258,6 +225,7 @@ function scoreAndDeduplicate(rawArticles) {
   const result = [];
 
   for (const item of rawArticles) {
+    if (!isVietnameseText(item.title)) continue;
     const cleanUrl = item.link.split('?')[0].replace(/\/$/, '');
     if (seenUrls.has(cleanUrl)) continue;
 
@@ -320,16 +288,14 @@ async function refreshAllNews(reason = 'scheduled') {
   cache.isRefreshing = true;
 
   try {
-    const [feedResults, trendsResult, hnArticles] = await Promise.all([
+    const [feedResults, trendsResult] = await Promise.all([
       Promise.all(FEEDS.map(fetchFeed)),
-      fetchGoogleTrends(),
-      fetchHackerNewsTop()
+      fetchGoogleTrends()
     ]);
 
     const combined = [
       ...trendsResult.trendArticles,
-      ...feedResults.flat(),
-      ...hnArticles
+      ...feedResults.flat()
     ];
 
     const articles = scoreAndDeduplicate(combined);

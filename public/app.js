@@ -392,6 +392,44 @@ if ('serviceWorker' in navigator) {
   navigator.serviceWorker.register('/sw.js').catch(() => {});
 }
 
+// Auto-hide sticky header when scrolling down on mobile
+(() => {
+  const headerEl = document.querySelector('.site-header');
+  if (!headerEl) return;
+  let lastScrollY = window.scrollY;
+  let ticking = false;
+
+  const updateHeaderVisibility = () => {
+    const currentY = window.scrollY;
+    if (window.innerWidth > 768 || currentY < 70) {
+      headerEl.classList.remove('header-hidden');
+    } else if (currentY > lastScrollY + 10) {
+      headerEl.classList.add('header-hidden');
+    } else if (currentY < lastScrollY - 8) {
+      headerEl.classList.remove('header-hidden');
+    }
+    lastScrollY = currentY;
+    ticking = false;
+  };
+
+  window.addEventListener(
+    'scroll',
+    () => {
+      if (!ticking) {
+        window.requestAnimationFrame(updateHeaderVisibility);
+        ticking = true;
+      }
+    },
+    { passive: true }
+  );
+
+  window.addEventListener('resize', () => {
+    if (window.innerWidth > 768) {
+      headerEl.classList.remove('header-hidden');
+    }
+  });
+})();
+
 async function openMobileModal() {
   els.mobileModal.classList.remove('hidden');
   try {

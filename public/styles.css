@@ -126,6 +126,13 @@ a {
   background: var(--bg-elevated);
   border-bottom: 1px solid var(--border);
   backdrop-filter: blur(12px);
+  transition: transform 0.25s ease;
+}
+
+@media (max-width: 768px) {
+  .site-header.header-hidden {
+    transform: translateY(-100%);
+  }
 }
 
 .header-inner {
